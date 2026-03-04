@@ -10,18 +10,24 @@ const useSignup = () => {
   const signup = async ({
     fullName,
     username,
+    email,
     password,
     confirmPassword,
     gender,
+    profileImage,
   }) => {
     const success = handleInputErrors({
       fullName,
       username,
+      email,
       password,
       confirmPassword,
       gender,
     });
-    if (!success) return;
+
+    if (!success) {
+      return;
+    }
 
     setLoading(true);
     try {
@@ -31,23 +37,26 @@ const useSignup = () => {
         body: JSON.stringify({
           fullName,
           username,
+          email,
           password,
           confirmPassword,
           gender,
-        })      
-      });      
-      if (res.status === 400) {
-        throw new Error("User already exists");
-      }
-      
-      const data = await res.json();
-      if (data.error) {
-        throw new Error(data.error);
-      }         
-      // console.log(data)
-      localStorage.setItem("chat-user", JSON.stringify(data));
+          profileImage,
+        }),
+      });
 
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || data.error || "Signup failed");
+      }
+
+      localStorage.setItem("chat-user", JSON.stringify(data));
+      if (data.token) {
+        localStorage.setItem("chat-token", data.token);
+      }
       setAuthUser(data);
+      toast.success("Account created successfully");
     } catch (error) {
       toast.error(error.message);
     } finally {
@@ -57,17 +66,31 @@ const useSignup = () => {
 
   return { loading, signup };
 };
+
 export default useSignup;
 
 function handleInputErrors({
   fullName,
   username,
+  email,
   password,
   confirmPassword,
   gender,
 }) {
-  if (!fullName || !username || !password || !confirmPassword || !gender) {
+  if (!fullName || !username || !email || !password || !confirmPassword || !gender) {
     toast.error("Please fill in all fields");
+    return false;
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(email)) {
+    toast.error("Please enter a valid email address");
+    return false;
+  }
+
+  const strongPasswordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{8,}$/;
+  if (!strongPasswordRegex.test(password)) {
+    toast.error("Password must have 8+ chars, uppercase, lowercase, number, and symbol");
     return false;
   }
 
@@ -75,11 +98,6 @@ function handleInputErrors({
     toast.error("Passwords do not match");
     return false;
   }
-
-  // if (password.length < 6) {
-  //   toast.error("Password must be at least 6 characters");
-  //   return false;
-  // }
 
   return true;
 }

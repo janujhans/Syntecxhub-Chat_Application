@@ -5,14 +5,17 @@ import App from "./App.jsx";
 import "./index.css";
 import { AuthContextProvider } from "./context/AuthContext.jsx";
 import { SocketContextProvider } from "./context/SocketContext.jsx";
+import { AppearanceProvider } from "./context/AppearanceContext.jsx";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter>
       <AuthContextProvider>
-        <SocketContextProvider>
-          <App />
-        </SocketContextProvider>
+        <AppearanceProvider>
+          <SocketContextProvider>
+            <App />
+          </SocketContextProvider>
+        </AppearanceProvider>
       </AuthContextProvider>
     </BrowserRouter>
   </React.StrictMode>

@@ -28,6 +28,17 @@ const protectRoute = async (req, res, next) => {
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
+    if ((decoded.tokenVersion || 0) !== (user.security?.tokenVersion || 0)) {
+      return res.status(401).json({ error: "Session expired" });
+    }
+    if (decoded.sessionId) {
+      const matchedSession = user.security?.sessions?.find(
+        (session) => session.sessionId === decoded.sessionId
+      );
+      if (!matchedSession || matchedSession.revokedAt) {
+        return res.status(401).json({ error: "Session revoked" });
+      }
+    }
 
     req.user = user;
 

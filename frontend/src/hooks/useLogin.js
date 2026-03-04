@@ -7,7 +7,7 @@ const useLogin = () => {
   const [loading, setLoading] = useState(false);
   const { setAuthUser } = useAuthContext();
 
-  const login = async (username, password) => {
+  const login = async (username, password, rememberMe) => {
     const success = handleInputErrors(username, password);
     if (!success) return;
     setLoading(true);
@@ -19,11 +19,20 @@ const useLogin = () => {
       });
 
       const data = await res.json();
-      if (data.error) {
-        throw new Error(data.error);
+      if (!res.ok) {
+        throw new Error(data.error || data.message || "Login failed");
       }
 
       localStorage.setItem("chat-user", JSON.stringify(data));
+      if (data.token) {
+        localStorage.setItem("chat-token", data.token);
+      }
+
+      if (rememberMe) {
+        localStorage.setItem("chat-remember-username", username);
+      } else {
+        localStorage.removeItem("chat-remember-username");
+      }
       setAuthUser(data);
     } catch (error) {
       toast.error(error.message);

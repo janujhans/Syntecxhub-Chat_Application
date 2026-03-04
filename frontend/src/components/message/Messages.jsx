@@ -3,24 +3,58 @@ import useGetMessages from "../../hooks/useGetMessages";
 import MessageSkeleton from "../skeletons/MessageSkeleton.jsx";
 import Message from "./Message";
 import useListenMessages from "../../hooks/useListenMessages.js";
+import { useAuthContext } from "../../context/AuthContext";
 
 const Messages = () => {
-  const { messages, loading } = useGetMessages();
+  const { messages, loading, loadingMore, hasMore, loadMoreMessages } = useGetMessages();
   useListenMessages();
-  const lastMessageRef = useRef();
+  const { authUser } = useAuthContext();
+  const containerRef = useRef(null);
+  const lastMessageRef = useRef(null);
+  const prevLengthRef = useRef(0);
 
   useEffect(() => {
-    setTimeout(() => {
+    const previousLength = prevLengthRef.current;
+    const listContainer = containerRef.current;
+    if (!listContainer) return;
+
+    const isInitialLoad = previousLength === 0 && messages.length > 0;
+    const appendedNewMessage = messages.length > previousLength;
+    const newestMessage = messages[messages.length - 1];
+    const fromMe = newestMessage?.senderId === authUser?._id;
+    const optimisticPending = Boolean(newestMessage?.pending);
+    const nearBottom =
+      listContainer.scrollHeight - (listContainer.scrollTop + listContainer.clientHeight) < 140;
+
+    if (isInitialLoad || (appendedNewMessage && (nearBottom || fromMe || optimisticPending))) {
       lastMessageRef.current?.scrollIntoView({ behavior: "smooth" });
-    }, 100);
-  }, [messages]);
+    }
+
+    prevLengthRef.current = messages.length;
+  }, [messages, authUser?._id]);
+
+  const handleScroll = () => {
+    const listContainer = containerRef.current;
+    if (!listContainer) return;
+    if (listContainer.scrollTop < 40 && hasMore && !loadingMore) {
+      const previousHeight = listContainer.scrollHeight;
+      loadMoreMessages().then(() => {
+        requestAnimationFrame(() => {
+          const newHeight = listContainer.scrollHeight;
+          listContainer.scrollTop = newHeight - previousHeight + listContainer.scrollTop;
+        });
+      });
+    }
+  };
 
   return (
-    <div className="px-4 flex-1 overflow-auto">
+    <div ref={containerRef} onScroll={handleScroll} className="px-4 flex-1 overflow-auto chat-area-bg">
+      {loadingMore ? <MessageSkeleton /> : null}
+
       {!loading &&
         messages.length > 0 &&
-        messages.map((message) => (
-          <div key={message._id} ref={lastMessageRef}>
+        messages.map((message, idx) => (
+          <div key={message._id} ref={idx === messages.length - 1 ? lastMessageRef : null} className="fade-in">
             <Message message={message} />
           </div>
         ))}

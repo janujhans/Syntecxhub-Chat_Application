@@ -12,7 +12,10 @@ const useLogout = () => {
     try {
       const res = await fetchWithBaseUrl("/api/auth/logout", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${localStorage.getItem("chat-token") || ""}`,
+        },
       });
       const data = await res.json();
       if (data.error) {
@@ -20,6 +23,7 @@ const useLogout = () => {
       }
 
       localStorage.removeItem("chat-user");
+      localStorage.removeItem("chat-token");
       document.cookie = `token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
       setAuthUser(null);
     } catch (error) {

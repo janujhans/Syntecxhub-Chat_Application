@@ -2,12 +2,108 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --app-primary: #2563eb;
+  --chat-bubble-color: #3b82f6;
+  --chat-wallpaper-url: url("/chat%20Ui.gif");
+  --chat-font-size: 15px;
+}
+
+:root[data-theme="rose"] {
+  --p: 347 77% 50%;
+  --pf: 347 77% 42%;
+  --pc: 0 0% 100%;
+  --s: 336 83% 62%;
+  --sf: 336 83% 53%;
+  --sc: 0 0% 100%;
+  --a: 12 88% 68%;
+  --af: 12 88% 58%;
+  --ac: 0 0% 100%;
+  --n: 343 29% 21%;
+  --nc: 340 35% 95%;
+  --b1: 330 100% 98%;
+  --b2: 334 64% 96%;
+  --b3: 335 53% 93%;
+  --bc: 343 32% 17%;
+  --in: 198 93% 60%;
+  --su: 158 64% 42%;
+  --wa: 36 92% 57%;
+  --er: 0 84% 63%;
+  --app-primary: #e11d48;
+  --chat-bubble-color: #f43f5e;
+}
+
 body {
-  background: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)),
-    url("/1354113.png");
-  background-repeat: no-repeat;
+  font-size: var(--chat-font-size);
+  background: none;
+}
+
+.dashboard-shell {
+  background-image: none;
+}
+
+.chat-area-bg {
+  background-image: linear-gradient(rgba(10, 18, 28, 0.46), rgba(10, 18, 28, 0.38)),
+    var(--chat-wallpaper-url);
   background-size: cover;
   background-position: center;
+  background-repeat: no-repeat;
+}
+
+.my-message-bubble {
+  background-color: var(--chat-bubble-color) !important;
+  color: white !important;
+}
+
+:root[data-bubble-style="square"] .chat-bubble {
+  border-radius: 0.35rem;
+}
+
+:root[data-font-size="sm"] {
+  --chat-font-size: 13px;
+}
+
+:root[data-font-size="md"] {
+  --chat-font-size: 15px;
+}
+
+:root[data-font-size="lg"] {
+  --chat-font-size: 17px;
+}
+
+:root.compact-mode .chat {
+  margin-top: 0.2rem;
+  margin-bottom: 0.2rem;
+}
+
+:root.compact-mode .chat-bubble {
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+
+:root.high-contrast .chat-bubble {
+  border: 1px solid rgba(255, 255, 255, 0.85);
+}
+
+:root.high-contrast .input,
+:root.high-contrast .select,
+:root.high-contrast .btn {
+  border-width: 2px !important;
+}
+
+:root.reduced-motion *,
+:root.animations-off * {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+.btn-primary,
+.badge-primary,
+.tab.tab-active {
+  background-color: var(--app-primary) !important;
+  border-color: var(--app-primary) !important;
+  color: white !important;
 }
 
 /* dark mode looking scrollbar */
@@ -56,5 +152,35 @@ body {
   40%,
   60% {
     transform: translate3d(4px, 0, 0);
+  }
+}
+
+.fade-in {
+  animation: fadeInUp 0.2s ease-out;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .btn.btn-xs {
+    min-height: 2.5rem;
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  .input.input-sm,
+  .select.select-sm {
+    min-height: 2.5rem;
+    font-size: 0.95rem;
   }
 }

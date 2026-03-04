@@ -3,6 +3,11 @@ import { useAuthContext } from "./AuthContext";
 import io from "socket.io-client";
 
 const SocketContext = createContext();
+const SOCKET_URL =
+  import.meta.env.VITE_API_ORIGIN ||
+  (window.location.hostname === "localhost"
+    ? "http://localhost:5000"
+    : "https://chat-app-1-ioju.onrender.com");
 
 export const useSocketContext = () => {
   return useContext(SocketContext);
@@ -15,7 +20,7 @@ export const SocketContextProvider = ({ children }) => {
 
   useEffect(() => {
     if (authUser) {
-      const socket = io("https://chat-app-1-ioju.onrender.com", {
+      const socket = io(SOCKET_URL, {
         query: {
           userId: authUser._id,
         },

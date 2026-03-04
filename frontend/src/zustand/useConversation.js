@@ -5,7 +5,17 @@ const useConversation = create((set) => ({
   setSelectedConversation: (selectedConversation) =>
     set({ selectedConversation }),
   messages: [],
-  setMessages: (messages) => set({ messages }),
+  setMessages: (messagesOrUpdater) =>
+    set((state) => ({
+      messages:
+        typeof messagesOrUpdater === "function"
+          ? messagesOrUpdater(state.messages)
+          : messagesOrUpdater,
+    })),
+  replyingTo: null,
+  setReplyingTo: (replyingTo) => set({ replyingTo }),
+  editingMessage: null,
+  setEditingMessage: (editingMessage) => set({ editingMessage }),
 }));
 
 export default useConversation;
